@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number Game with Hints</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+        
+        .target-container {
+            background-color: #3498db;
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .target-label {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .target-number {
+            font-size: 3rem;
+            font-weight: bold;
+        }
+        
+        .numbers-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        .number-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background-color: #3498db;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .number-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .number-btn.selected {
+            background-color: #e74c3c;
+            transform: scale(1.1);
+        }
+        
+        .number-btn.used {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+        
+        .operations-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .operation-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 15px;
+            background-color: #9b59b6;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .operation-btn:hover {
+            transform: translateY(-5px);
+            background-color: #8e44ad;
+        }
+        
+        .parentheses-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .parentheses-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 15px;
+            background-color: #f39c12;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .parentheses-btn:hover {
+            transform: translateY(-5px);
+            background-color: #e67e22;
+        }
+        
+        .result-container {
+            margin: 25px 0;
+            padding: 15px;
+            background-color: #ecf0f1;
+            border-radius: 15px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .result-label {
+            font-size: 1.2rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #27ae60;
+        }
+        
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        #calculate-btn {
+            background-color: #2ecc71;
+            color: white;
+        }
+        
+        #reset-btn {
+            background-color: #f39c12;
+            color: white;
+        }
+        
+        #new-game-btn {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        #hint-btn {
+            background-color: #9b59b6;
+            color: white;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .hint-container {
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            text-align: left;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .hint-title {
+            font-size: 1.2rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .hint-content {
+            font-family: monospace;
+            font-size: 1rem;
+            color: #34495e;
+        }
+        
+        .highlight {
+            background-color: #f1c40f;
+            padding: 2px 5px;
+            border-radius: 4px;
+        }
+        
+        @media (max-width: 500px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .number-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+            
+            .operation-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+            
+            .parentheses-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Number Game</h1>
+        <p class="subtitle">Use numbers and parentheses to reach the target using basic arithmetic</p>
+        
+        <div class="target-container">
+            <div class="target-label">Target Number:</div>
+            <div class="target-number" id="target-number">42</div>
+        </div>
+        
+        <div class="numbers-container" id="numbers-container">
+            <!-- Numbers will be generated here -->
+        </div>
+        
+        <div class="operations-container">
+            <button class="operation-btn" data-op="+">+</button>
+            <button class="operation-btn" data-op="-">−</button>
+            <button class="operation-btn" data-op="*">×</button>
+            <button class="operation-btn" data-op="/">÷</button>
+        </div>
+        
+        <div class="parentheses-container">
+            <button class="parentheses-btn" id="open-paren"> ( </button>
+            <button class="parentheses-btn" id="close-paren"> ) </button>
+        </div>
+        
+        <div class="result-container">
+            <div class="result-label">Current Expression:</div>
+            <div class="result-value" id="result-value">Select numbers to begin</div>
+        </div>
+        
+        <div class="buttons-container">
+            <button class="action-btn" id="calculate-btn">Calculate</button>
+            <button class="action-btn" id="reset-btn">Reset</button>
+            <button class="action-btn" id="new-game-btn">New Game</button>
+            <button class="action-btn" id="hint-btn">Show Hint</button>
+        </div>
+        
+        <div class="hint-container">
+            <div class="hint-title">Hint:</div>
+            <div class="hint-content" id="hint-content">Click "Show Hint" to get help</div>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        let numbers = [];
+        let target = 0;
+        let selectedNumbers = [];
+        let usedNumbers = []; // Track which numbers have been used
+        let expression = "";
+        let parenthesesCount = 0;
+        let hintAvailable = true;
+        let hintTimer = null;
+        let solutionExpression = ""; // Store the actual solution
+        
+        // DOM elements
+        const numbersContainer = document.getElementById('numbers-container');
+        const targetNumberElement = document.getElementById('target-number');
+        const resultValueElement = document.getElementById('result-value');
+        const hintContentElement = document.getElementById('hint-content');
+        const calculateBtn = document.getElementById('calculate-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const newGameBtn = document.getElementById('new-game-btn');
+        const hintBtn = document.getElementById('hint-btn');
+        const openParenBtn = document.getElementById('open-paren');
+        const closeParenBtn = document.getElementById('close-paren');
+        const operationButtons = document.querySelectorAll('.operation-btn');
+        
+        // Initialize game
+        function initGame() {
+            generateNumbers();
+            updateDisplay();
+            selectedNumbers = [];
+            usedNumbers = [];
+            expression = "";
+            parenthesesCount = 0;
+            hintAvailable = true;
+            
+hintContentElement.textContent = "Click \"Show Hint\" to get help";
+            updateDisplay();
+        }
+        
+        // Generate random numbers and target
+        function generateNumbers() {
+            // Generate four small numbers and one special number.
+            numbers = Array.from({length: 4}, () => Math.floor(Math.random() * 20) + 1);
+            const specialNumbers = [25, 50, 75, 100];
+            numbers.push(specialNumbers[Math.floor(Math.random() * specialNumbers.length)]);
+
+            // Generate a genuine solution using every number exactly once.
+            const solution = generateSolutionExpression();
+            solutionExpression = solution.expression;
+            target = solution.value;
+        }
+        
+        // Generate a valid solution using every number exactly once.
+        function generateSolutionExpression() {
+            const operations = ['+', '-', '*', '/'];
+
+            for (let attempt = 0; attempt < 5000; attempt++) {
+                const shuffled = [...numbers].sort(() => Math.random() - 0.5);
+                let value = shuffled[0];
+                let expression = String(shuffled[0]);
+
+                for (let i = 1; i < shuffled.length; i++) {
+                    const next = shuffled[i];
+                    const op = operations[Math.floor(Math.random() * operations.length)];
+
+                    if (op === '+') value += next;
+                    else if (op === '-') value -= next;
+                    else if (op === '*') value *= next;
+                    else {
+                        if (next === 0 || value % next !== 0) {
+                            value = NaN;
+                            break;
+                        }
+                        value /= next;
+                    }
+
+                    if (!Number.isFinite(value)) break;
+                    expression = `(${expression} ${op} ${next})`;
+                }
+
+                if (Number.isInteger(value) && value >= 30 && value <= 150) {
+                    return { expression, value };
+                }
+            }
+
+            // Guaranteed valid fallback: add all five numbers.
+            return {
+                expression: `(${numbers.join(' + ')})`,
+                value: numbers.reduce((sum, number) => sum + number, 0)
+            };
+        }
+
+        // Update the display with current game state
+        function updateDisplay() {
+            // Update target number
+            targetNumberElement.textContent = target;
+            
+            // Clear numbers container
+            numbersContainer.innerHTML = '';
+            
+            // Create number buttons
+            numbers.forEach((num, index) => {
+                const button = document.createElement('button');
+                button.className = 'number-btn';
+                button.textContent = num;
+                button.dataset.index = index;
+                
+                // Check if number is selected or used
+                if (selectedNumbers.includes(index)) {
+                    button.classList.add('selected');
+                } else if (usedNumbers.includes(index)) {
+                    button.classList.add('used');
+                }
+                
+                button.addEventListener('click', () => toggleNumberSelection(index));
+                numbersContainer.appendChild(button);
+            });
+            
+            // Update result display
+            if (expression) {
+                resultValueElement.textContent = expression;
+            } else {
+                resultValueElement.textContent = 'Select numbers to begin';
+            }
+        }
+        
+        // Toggle selection of a number
+        function toggleNumberSelection(index) {
+            // Don't allow selecting used numbers
+            if (usedNumbers.includes(index)) {
+                return;
+            }
+            
+            if (selectedNumbers.includes(index)) {
+                selectedNumbers = selectedNumbers.filter(i => i !== index);
+            } else {
+                selectedNumbers.push(index);
+            }
+            updateDisplay();
+        }
+        
+        // Add selected numbers to the expression
+        function addSelectedNumbersToExpression() {
+            if (selectedNumbers.length === 0) return;
+            
+            // Add each selected number to expression and mark as used
+            selectedNumbers.forEach((index, i) => {
+                const num = numbers[index];
+                if (i === 0 && expression === "") {
+                    expression = num.toString();
+                } else {
+                    expression += " " + num;
+                }
+                // Mark as used
+                usedNumbers.push(index);
+            });
+            
+            // Clear selection after adding
+            selectedNumbers = [];
+            updateDisplay();
+        }
+        
+        // Add an operation to the expression
+        function addOperationToExpression(operation) {
+            if (expression === "") return;
+            
+            expression += " " + operation;
+            updateDisplay();
+        }
+        
+        // Add parentheses to the expression
+        function addParentheses(type) {
+            if (type === "open") {
+                if (parenthesesCount < 2) {
+                    expression += " (";
+                    parenthesesCount++;
+                }
+            } else {
+                if (parenthesesCount > 0) {
+                    expression += " )";
+                    parenthesesCount--;
+                }
+            }
+            updateDisplay();
+        }
+        
+        // Calculate result
+        function calculateResult() {
+            if (expression === "") {
+                alert('Please build an expression first!');
+                return;
+            }
+            
+            try {
+                const result = evaluateExpression(expression);
+                
+                if (result === target) {
+                    alert(`Congratulations! You reached the target ${target}!`);
+                } else {
+                    alert(`Your expression evaluated to ${result}\nTarget was ${target}`);
+                }
+            } catch (error) {
+                alert("Invalid expression. Please check your parentheses and operations.");
+            }
+            
+            // Reset selection after calculation
+            selectedNumbers = [];
+            updateDisplay();
+        }
+        
+        // Simple expression evaluator
+        function evaluateExpression(expr) {
+            try {
+                // Replace × and ÷ with * and / for eval
+                let sanitizedExpr = expr.replace(/×/g, '*').replace(/÷/g, '/');
+                
+                // Check if expression is valid (simple check)
+                const validChars = /^[0-9\s\+\-\*\/\(\)\.]+$/;
+                if (!validChars.test(sanitizedExpr)) {
+                    throw new Error("Invalid characters in expression");
+                }
+                
+                // Evaluate the expression safely
+                const result = Function('"use strict"; return (' + sanitizedExpr + ')')();
+                
+                // Return integer result (for this game)
+                return Math.round(result);
+            } catch (error) {
+                throw new Error("Invalid expression");
+            }
+        }
+        
+        // Reset game state
+        function resetGame() {
+            selectedNumbers = [];
+            usedNumbers = [];
+            expression = "";
+            parenthesesCount = 0;
+            hintAvailable = true;
+            
+hintContentElement.textContent = "Click \"Show Hint\" to get help";
+            updateDisplay();
+        }
+        
+        // Show the solution immediately when the player requests a hint.
+        function generateHint() {
+            if (!hintAvailable) {
+                hintContentElement.textContent = "You've already used your hint for this game!";
+                return;
+            }
+
+            hintAvailable = false;
+            hintContentElement.innerHTML =
+                `<strong>Solution:</strong> ${solutionExpression} = ${target}`;
+        }
+        
+        // Event listeners
+        calculateBtn.addEventListener('click', calculateResult);
+        resetBtn.addEventListener('click', resetGame);
+        newGameBtn.addEventListener('click', initGame);
+        hintBtn.addEventListener('click', generateHint);
+        
+        openParenBtn.addEventListener('click', () => addParentheses("open"));
+        closeParenBtn.addEventListener('click', () => addParentheses("close"));
+        
+        operationButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const operation = button.dataset.op;
+                addOperationToExpression(operation);
+                
+                // Reset selection after adding operation
+                selectedNumbers = [];
+                updateDisplay();
+            });
+        });
+        
+        // Add numbers to expression when they are selected and an operation is clicked
+        document.addEventListener('click', function(event) {
+            if (event.target.classList.contains('number-btn') && 
+                !event.target.classList.contains('selected') && 
+                !event.target.classList.contains('used')) {
+                addSelectedNumbersToExpression();
+            }
+        });
+        
+        // Initialize the game
+        initGame();
+    </script>
+</body>
+</html>
